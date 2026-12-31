@@ -242,35 +242,100 @@ class _RecordFormScreenState extends State<RecordFormScreen> {
           key: _formKey,
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(12),
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                final w = constraints.maxWidth;
-                final columns = w >= 1050
-                    ? 6
-                    : w >= 800
-                        ? 4
-                        : w >= 560
-                            ? 3
-                            : 2;
-                final itemWidth = (w - (columns - 1) * 8) / columns;
-                return Wrap(
-                  spacing: 8,
-                  runSpacing: 10,
-                  children: [
-                    for (final section in FieldSection.values)
-                      for (final meta in RecordFields.all)
-                        if (meta.section == section &&
-                            state.canView(meta.field) &&
-                            _stageReady(meta.field))
-                          SizedBox(
-                            width: itemWidth,
-                            child: _buildFieldWidget(state, meta, draft),
-                          ),
-                  ],
-                );
-              },
+            child: Column(
+              children: [
+                for (final section in FieldSection.values)
+                  _sectionCard(state, section, draft),
+              ],
             ),
           ),
+        ),
+      ),
+    );
+  }
+
+  /// قسم بعنوان جانبي حتى يبقى النموذج في صفحة واحدة
+  Widget _sectionCard(
+    AppState state,
+    FieldSection section,
+    ReceivingRecord draft,
+  ) {
+    final fields = RecordFields.all
+        .where((m) =>
+            m.section == section &&
+            state.canView(m.field) &&
+            _stageReady(m.field))
+        .toList();
+    if (fields.isEmpty) return const SizedBox.shrink();
+
+    final title = Text(
+      section.label,
+      style: const TextStyle(
+        color: AppTheme.primaryBlue,
+        fontSize: 13.5,
+        fontWeight: FontWeight.w700,
+        height: 1.4,
+      ),
+    );
+
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.only(bottom: 10),
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x12053B68),
+            blurRadius: 10,
+            offset: Offset(0, 3),
+          ),
+        ],
+      ),
+      child: Container(
+        decoration: const BoxDecoration(
+          border: BorderDirectional(
+            start: BorderSide(color: AppTheme.accentYellow, width: 5),
+          ),
+        ),
+        padding: const EdgeInsets.fromLTRB(14, 11, 14, 11),
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final side = constraints.maxWidth >= 900;
+            final w = constraints.maxWidth - (side ? 142 : 0);
+            final columns = w >= 950
+                ? 6
+                : w >= 700
+                    ? 4
+                    : w >= 480
+                        ? 3
+                        : 2;
+            final itemWidth = (w - (columns - 1) * 14) / columns;
+            final grid = Wrap(
+              spacing: 14,
+              runSpacing: 12,
+              children: [
+                for (final meta in fields)
+                  SizedBox(
+                    width: itemWidth,
+                    child: _buildFieldWidget(state, meta, draft),
+                  ),
+              ],
+            );
+            return side
+                ? Row(
+                    children: [
+                      SizedBox(width: 130, child: title),
+                      const SizedBox(width: 12),
+                      Expanded(child: grid),
+                    ],
+                  )
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [title, const SizedBox(height: 12), grid],
+                  );
+          },
         ),
       ),
     );
@@ -282,7 +347,7 @@ class _RecordFormScreenState extends State<RecordFormScreen> {
         inputDecorationTheme: theme.inputDecorationTheme.copyWith(
           isDense: true,
           contentPadding:
-              const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
+              const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
           prefixIconConstraints:
               const BoxConstraints(minWidth: 30, maxHeight: 30),
           suffixIconConstraints:
@@ -306,6 +371,12 @@ class _RecordFormScreenState extends State<RecordFormScreen> {
         _ => true,
       };
 
+  String _stageName(RecordField field) => switch (field) {
+        RecordField.arrivalTime => 'سجل الوصول',
+        RecordField.entryTime => 'سجل الدخول',
+        _ => 'سجل الخروج',
+      };
+
   Widget _stampButton(FieldMeta meta, TextEditingController ctrl) {
     String two(int n) => n.toString().padLeft(2, '0');
     return StreamBuilder<DateTime>(
@@ -325,11 +396,11 @@ class _RecordFormScreenState extends State<RecordFormScreen> {
             ),
           ),
           icon: const Icon(Icons.touch_app_rounded, size: 18),
-          label: FittedBox(
-            child: Text(
-              'تسجيل ${meta.header}  ${two(now.hour)}:${two(now.minute)}:${two(now.second)}',
-              style: const TextStyle(fontWeight: FontWeight.w700),
-            ),
+          label: Text(
+            '${_stageName(meta.field)}  ${two(now.hour)}:${two(now.minute)}:${two(now.second)}',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
           ),
           onPressed: () {
             final t = DateTime.now();

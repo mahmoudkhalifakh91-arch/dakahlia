@@ -222,7 +222,7 @@ class _FieldPermissionsTab extends StatelessWidget {
       style: ButtonStyle(
         visualDensity: VisualDensity.compact,
         textStyle: WidgetStateProperty.all(
-          const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+          const TextStyle(fontFamily: 'Plex', fontSize: 12, fontWeight: FontWeight.w600),
         ),
       ),
       segments: options

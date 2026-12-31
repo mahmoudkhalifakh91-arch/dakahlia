@@ -399,7 +399,7 @@ class RecordsTableScreen extends StatelessWidget {
                   child: SelectableText(
                     csv,
                     textDirection: TextDirection.rtl,
-                    style: const TextStyle(fontSize: 11.5, fontFamily: 'monospace'),
+                    style: const TextStyle(fontSize: 11.5, fontFamily: 'Plex'),
                   ),
                 ),
               ),
