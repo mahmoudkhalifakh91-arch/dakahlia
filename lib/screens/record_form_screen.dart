@@ -260,7 +260,8 @@ class _RecordFormScreenState extends State<RecordFormScreen> {
                     for (final section in FieldSection.values)
                       for (final meta in RecordFields.all)
                         if (meta.section == section &&
-                            state.canView(meta.field))
+                            state.canView(meta.field) &&
+                            _stageReady(meta.field))
                           SizedBox(
                             width: itemWidth,
                             child: _buildFieldWidget(state, meta, draft),
@@ -295,6 +296,49 @@ class _RecordFormScreenState extends State<RecordFormScreen> {
           ),
         ),
       );
+
+  /// الأوقات بالترتيب: الوصول ثم الدخول ثم الخروج
+  bool _stageReady(RecordField field) => switch (field) {
+        RecordField.entryTime =>
+          _controllers[RecordField.arrivalTime]!.text.isNotEmpty,
+        RecordField.exitTime =>
+          _controllers[RecordField.entryTime]!.text.isNotEmpty,
+        _ => true,
+      };
+
+  Widget _stampButton(FieldMeta meta, TextEditingController ctrl) {
+    String two(int n) => n.toString().padLeft(2, '0');
+    return StreamBuilder<DateTime>(
+      stream: Stream.periodic(
+        const Duration(seconds: 1),
+        (_) => DateTime.now(),
+      ),
+      builder: (context, snapshot) {
+        final now = snapshot.data ?? DateTime.now();
+        return FilledButton.icon(
+          style: FilledButton.styleFrom(
+            backgroundColor: AppTheme.accentYellow,
+            foregroundColor: AppTheme.darkBlue,
+            minimumSize: const Size.fromHeight(40),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(10),
+            ),
+          ),
+          icon: const Icon(Icons.touch_app_rounded, size: 18),
+          label: FittedBox(
+            child: Text(
+              'تسجيل ${meta.header}  ${two(now.hour)}:${two(now.minute)}:${two(now.second)}',
+              style: const TextStyle(fontWeight: FontWeight.w700),
+            ),
+          ),
+          onPressed: () {
+            final t = DateTime.now();
+            setState(() => ctrl.text = '${two(t.hour)}:${two(t.minute)}');
+          },
+        );
+      },
+    );
+  }
 
   Widget _buildFieldWidget(
     AppState state,
@@ -340,24 +384,26 @@ class _RecordFormScreenState extends State<RecordFormScreen> {
     // الوقت
     if (meta.inputType == FieldInputType.time) {
       final ctrl = _controllers[meta.field]!;
+      if (ctrl.text.isEmpty && enabled) return _stampButton(meta, ctrl);
+      // التصحيح للمدير، أو قبل حفظ الوقت لأول مرة
+      final saved =
+          widget.existingRecord?.displayValue(meta.field) == ctrl.text;
+      final canUndo =
+          enabled && (state.currentRole == UserRole.manager || !saved);
       return TextFormField(
         controller: ctrl,
         readOnly: true,
-        enabled: enabled,
-        onTap: enabled ? () => _pickTime(ctrl) : null,
         decoration: InputDecoration(
-          labelText: enabled ? meta.header : '${meta.header} (عرض فقط)',
-          hintText: 'HH:mm',
+          labelText: meta.header,
           prefixIcon: const Icon(Icons.access_time_rounded, size: 18),
-          suffixIcon: enabled && ctrl.text.isNotEmpty
+          suffixIcon: canUndo && ctrl.text.isNotEmpty
               ? IconButton(
-                  icon: const Icon(Icons.clear, size: 16),
-                  onPressed: () => setState(() => ctrl.clear()),
+                  tooltip: 'تراجع',
+                  icon: const Icon(Icons.undo_rounded, size: 16),
+                  onPressed: () => setState(ctrl.clear),
                 )
-              : enabled
-                  ? _naButton(ctrl)
-                  : null,
-          fillColor: enabled ? null : const Color(0xFFF0F3F6),
+              : null,
+          fillColor: const Color(0xFFF0F3F6),
         ),
       );
     }
@@ -520,24 +566,5 @@ class _RecordFormScreenState extends State<RecordFormScreen> {
     }
   }
 
-  Future<void> _pickTime(TextEditingController ctrl) async {
-    TimeOfDay initial = TimeOfDay.now();
-    final parts = ctrl.text.split(':');
-    if (parts.length == 2) {
-      final h = int.tryParse(parts[0]);
-      final m = int.tryParse(parts[1]);
-      if (h != null && m != null) {
-        initial = TimeOfDay(hour: h, minute: m);
-      }
-    }
-    final picked = await showTimePicker(
-      context: context,
-      initialTime: initial,
-    );
-    if (picked != null) {
-      final hh = picked.hour.toString().padLeft(2, '0');
-      final mm = picked.minute.toString().padLeft(2, '0');
-      ctrl.text = '$hh:$mm';
-    }
-  }
+
 }

@@ -3,10 +3,10 @@ import 'package:flutter/material.dart';
 /// الهوية البصرية لشركة الدقهلية للدواجن (Dakahlia Poultry)
 class AppTheme {
   // الألوان الأساسية المستوحاة من الشعار
-  static const Color primaryBlue = Color(0xFF0B5285);
-  static const Color darkBlue = Color(0xFF073A5E);
+  static const Color primaryBlue = Color(0xFF07528F);
+  static const Color darkBlue = Color(0xFF053B68);
   static const Color lightBlue = Color(0xFF1A73AE);
-  static const Color accentYellow = Color(0xFFF2DC00);
+  static const Color accentYellow = Color(0xFFF2E500);
   static const Color softYellow = Color(0xFFFFF9C4);
 
   // ألوان الخلفيات والأسطح
@@ -36,13 +36,35 @@ class AppTheme {
 
     return ThemeData(
       useMaterial3: true,
+      fontFamily: 'Plex',
+      navigationRailTheme: const NavigationRailThemeData(
+        backgroundColor: Colors.white,
+        indicatorColor: accentYellow,
+        selectedIconTheme: IconThemeData(color: darkBlue),
+        selectedLabelTextStyle: TextStyle(
+          fontFamily: 'Plex',
+          color: primaryBlue,
+          fontWeight: FontWeight.w700,
+        ),
+        unselectedLabelTextStyle: TextStyle(
+          fontFamily: 'Plex',
+          color: textSecondary,
+        ),
+      ),
+      navigationBarTheme: const NavigationBarThemeData(
+        backgroundColor: Colors.white,
+        indicatorColor: accentYellow,
+      ),
       colorScheme: colorScheme,
       scaffoldBackgroundColor: scaffoldBg,
-      appBarTheme: const AppBarTheme(
+      appBarTheme: AppBarTheme(
         backgroundColor: primaryBlue,
         foregroundColor: Colors.white,
         elevation: 0,
         centerTitle: false,
+        shape: const Border(
+          bottom: BorderSide(color: accentYellow, width: 4),
+        ),
         titleTextStyle: TextStyle(
           color: Colors.white,
           fontSize: 18,
@@ -77,7 +99,7 @@ class AppTheme {
           borderRadius: BorderRadius.circular(10),
           borderSide: const BorderSide(color: rejectedRed),
         ),
-        labelStyle: const TextStyle(color: textSecondary, fontSize: 13.5),
+        labelStyle: TextStyle(fontFamily: 'Plex', color: textSecondary, fontSize: 13.5),
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
@@ -85,7 +107,7 @@ class AppTheme {
           foregroundColor: Colors.white,
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 13),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-          textStyle: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700),
+          textStyle: TextStyle(fontFamily: 'Plex', fontSize: 14.5, fontWeight: FontWeight.w700),
           elevation: 0,
         ),
       ),
@@ -95,7 +117,7 @@ class AppTheme {
           side: const BorderSide(color: primaryBlue),
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-          textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+          textStyle: TextStyle(fontFamily: 'Plex', fontSize: 14, fontWeight: FontWeight.w600),
         ),
       ),
       chipTheme: ChipThemeData(
