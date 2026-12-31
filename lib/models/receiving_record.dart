@@ -6,7 +6,8 @@ class ReceivingRecord {
   final DateTime date; // 2. التاريخ
   final String supplyOrderNumber; // 3. رقم امر التوريد
   final String waybillNumber; // 4. رقم البوليصة
-  final String itemCode; // 5. الكود
+  final String itemCode; // 5. كود درايف
+  final String jdCode;
   final String itemName; // 6. الصنف
   final String unit; // 7. الوحدة
   final double? waybillWeight; // 8. وزن البوليصة
@@ -43,6 +44,7 @@ class ReceivingRecord {
     this.supplyOrderNumber = '',
     this.waybillNumber = '',
     this.itemCode = '',
+    this.jdCode = '',
     this.itemName = '',
     this.unit = 'طن',
     this.waybillWeight,
@@ -165,6 +167,8 @@ class ReceivingRecord {
         return waybillNumber;
       case RecordField.itemCode:
         return itemCode;
+      case RecordField.jdCode:
+        return jdCode;
       case RecordField.itemName:
         return itemName;
       case RecordField.unit:
@@ -239,6 +243,7 @@ class ReceivingRecord {
     String? supplyOrderNumber,
     String? waybillNumber,
     String? itemCode,
+    String? jdCode,
     String? itemName,
     String? unit,
     double? waybillWeight,
@@ -275,6 +280,7 @@ class ReceivingRecord {
       supplyOrderNumber: supplyOrderNumber ?? this.supplyOrderNumber,
       waybillNumber: waybillNumber ?? this.waybillNumber,
       itemCode: itemCode ?? this.itemCode,
+      jdCode: jdCode ?? this.jdCode,
       itemName: itemName ?? this.itemName,
       unit: unit ?? this.unit,
       waybillWeight:
@@ -314,6 +320,7 @@ class ReceivingRecord {
         'supplyOrderNumber': supplyOrderNumber,
         'waybillNumber': waybillNumber,
         'itemCode': itemCode,
+        'jdCode': jdCode,
         'itemName': itemName,
         'unit': unit,
         'waybillWeight': waybillWeight,
@@ -351,6 +358,7 @@ class ReceivingRecord {
         supplyOrderNumber: json['supplyOrderNumber'] as String? ?? '',
         waybillNumber: json['waybillNumber'] as String? ?? '',
         itemCode: json['itemCode'] as String? ?? '',
+        jdCode: json['jdCode'] as String? ?? '',
         itemName: json['itemName'] as String? ?? '',
         unit: json['unit'] as String? ?? 'طن',
         waybillWeight: (json['waybillWeight'] as num?)?.toDouble(),

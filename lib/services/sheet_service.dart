@@ -28,6 +28,27 @@ class SheetService {
     if (result['ok'] != true) throw Exception(result['error']);
   }
 
+  /// الأصناف من تقرير الخامات: [كود درايف, كود JD, الاسم]
+  static Future<List<List<String>>> fetchItems(
+    String url,
+    String idToken,
+  ) async {
+    final response = await http
+        .post(
+          Uri.parse(url),
+          headers: {'Content-Type': 'text/plain;charset=utf-8'},
+          body: jsonEncode({'action': 'items', 'idToken': idToken}),
+        )
+        .timeout(const Duration(seconds: 40));
+    final result = jsonDecode(response.body) as Map<String, dynamic>;
+    if (result['ok'] != true || result['items'] == null) {
+      throw Exception(result['error'] ?? 'حدّث نشر Apps Script');
+    }
+    return (result['items'] as List)
+        .map((r) => (r as List).map((v) => '$v').toList())
+        .toList();
+  }
+
   static String buildCsvContent(List<ReceivingRecord> records) {
     final rows = [RecordFields.headers, ...records.map((r) => r.toCsvRow())];
     return rows.map((row) => '${row.map(_escape).join(',')}\n').join();

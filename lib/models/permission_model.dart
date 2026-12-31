@@ -35,6 +35,8 @@ class PermissionMatrix {
     if (role == UserRole.security && field == RecordField.itemName) {
       return FieldAccess.edit;
     }
+    // كود JD يأخذ نفس صلاحية كود درايف
+    if (field == RecordField.jdCode) field = RecordField.itemCode;
     final access = _rules[role]?[field] ?? FieldAccess.view;
     if (meta.isComputed && access == FieldAccess.edit) {
       return FieldAccess.view;

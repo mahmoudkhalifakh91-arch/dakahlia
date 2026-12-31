@@ -6,6 +6,7 @@ import '../models/permission_model.dart';
 import '../models/receiving_record.dart';
 import '../models/user_model.dart';
 import '../providers/app_state.dart';
+import 'item_field.dart';
 
 class RecordFormScreen extends StatefulWidget {
   final ReceivingRecord? existingRecord;
@@ -42,6 +43,8 @@ class _RecordFormScreenState extends State<RecordFormScreen> {
     _initCtrl(RecordField.supplyOrderNumber, r?.supplyOrderNumber ?? '');
     _initCtrl(RecordField.waybillNumber, r?.waybillNumber ?? '');
     _initCtrl(RecordField.itemCode, r?.itemCode ?? '');
+    _initCtrl(RecordField.jdCode, r?.jdCode ?? '');
+    context.read<AppState>().loadItems();
     _initCtrl(RecordField.itemName, r?.itemName ?? '');
     _initCtrl(RecordField.waybillWeight, r?.waybillWeight?.toString() ?? '');
     _initCtrl(RecordField.scaleTicketWeight, r?.scaleTicketWeight?.toString() ?? '');
@@ -98,6 +101,7 @@ class _RecordFormScreenState extends State<RecordFormScreen> {
       supplyOrderNumber: _controllers[RecordField.supplyOrderNumber]!.text.trim(),
       waybillNumber: _controllers[RecordField.waybillNumber]!.text.trim(),
       itemCode: _controllers[RecordField.itemCode]!.text.trim(),
+      jdCode: _controllers[RecordField.jdCode]!.text.trim(),
       itemName: _controllers[RecordField.itemName]!.text.trim(),
       unit: _unit,
       waybillWeight: _parseDouble(RecordField.waybillWeight),
@@ -533,12 +537,31 @@ class _RecordFormScreenState extends State<RecordFormScreen> {
     final isNumber = meta.inputType == FieldInputType.number;
     final isPhone = meta.inputType == FieldInputType.phone;
 
+    const itemFields = [
+      RecordField.itemCode,
+      RecordField.jdCode,
+      RecordField.itemName,
+    ];
+    if (itemFields.contains(meta.field)) {
+      return ItemField(
+        column: itemFields.indexOf(meta.field),
+        controllers: [for (final f in itemFields) _controllers[f]!],
+        items: state.items,
+        enabled: enabled,
+        label: enabled ? meta.header : '${meta.header} (عرض فقط)',
+        validator: (value) => state.currentRole == UserRole.security &&
+                meta.field == RecordField.itemName &&
+                (value ?? '').trim().isEmpty
+            ? 'مطلوب'
+            : null,
+      );
+    }
+
     return TextFormField(
       controller: ctrl,
       enabled: enabled,
       validator: (value) => state.currentRole == UserRole.security &&
-              (meta.field == RecordField.itemName ||
-                  meta.field == RecordField.vehicleNumber) &&
+              meta.field == RecordField.vehicleNumber &&
               (value ?? '').trim().isEmpty
           ? 'مطلوب'
           : null,

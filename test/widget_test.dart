@@ -7,11 +7,11 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   test('Contains exact 30 column headers in order', () {
-    expect(RecordFields.all.length, 30);
+    expect(RecordFields.all.length, 31);
     expect(RecordFields.all.first.header, 'م');
-    expect(RecordFields.all[10].header, 'الفرق');
-    expect(RecordFields.all[13].header, 'حالة الصنف');
-    expect(RecordFields.all[26].header, 'مدة التفريغ');
+    expect(RecordFields.all[11].header, 'الفرق');
+    expect(RecordFields.all[14].header, 'حالة الصنف');
+    expect(RecordFields.all[27].header, 'مدة التفريغ');
     expect(RecordFields.all.last.header, 'الوردية');
   });
 
@@ -73,6 +73,6 @@ void main() {
     final csv = SheetService.buildCsvContent(ReceivingRecord.sampleData());
     final lines = csv.trim().split('\n');
     expect(lines.length, 5); // 1 header + 4 sample rows
-    expect(lines.first.split(',').length, 30);
+    expect(lines.first.split(',').length, 31);
   });
 }

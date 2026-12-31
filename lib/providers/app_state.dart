@@ -22,6 +22,20 @@ class AppState extends ChangeNotifier {
   String _sheetUrl = '';
   Timer? _sheetTimer;
   Set<String>? _knownPending;
+  List<List<String>> _items = [];
+
+  List<List<String>> get items => _items;
+
+  Future<String?> loadItems() async {
+    if (!isSheetLinked) return 'Google Sheet غير مربوط';
+    try {
+      _items = await SheetService.fetchItems(_sheetUrl, await _cloud.idToken());
+      notifyListeners();
+      return null;
+    } catch (e) {
+      return 'تعذر تحميل الأصناف: $e';
+    }
+  }
 
   /// تسجيلات الأمن التي تنتظر المخازن (الأقدم أولاً)
   List<ReceivingRecord> get pendingRecords =>
@@ -111,7 +125,10 @@ class AppState extends ChangeNotifier {
       _notifyNewPending();
     });
     _listen(_cloud.watchPermissions(), (v) => _permissions = v);
-    _listen(_cloud.watchSheetUrl(), (v) => _sheetUrl = v);
+    _listen(_cloud.watchSheetUrl(), (v) {
+      _sheetUrl = v;
+      if (v.isNotEmpty) loadItems();
+    });
     if (user.role == UserRole.manager) {
       _listen(_cloud.watchUsers(), (v) => _users = v);
     }

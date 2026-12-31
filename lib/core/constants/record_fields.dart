@@ -4,7 +4,8 @@ enum RecordField {
   date,                // 2. التاريخ
   supplyOrderNumber,   // 3. رقم امر التوريد
   waybillNumber,       // 4. رقم البوليصة
-  itemCode,            // 5. الكود
+  itemCode,            // 5. كود درايف
+  jdCode,              // كود JD
   itemName,            // 6. الصنف
   unit,                // 7. الوحدة
   waybillWeight,       // 8. وزن البوليصة
@@ -146,7 +147,15 @@ class RecordFields {
     FieldMeta(
       field: RecordField.itemCode,
       index: 5,
-      header: 'الكود',
+      header: 'كود درايف',
+      section: FieldSection.itemAndOrder,
+      inputType: FieldInputType.text,
+      defaultOwner: 'warehouse',
+    ),
+    FieldMeta(
+      field: RecordField.jdCode,
+      index: 5,
+      header: 'كود JD',
       section: FieldSection.itemAndOrder,
       inputType: FieldInputType.text,
       defaultOwner: 'warehouse',
