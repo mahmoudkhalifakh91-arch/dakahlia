@@ -7,7 +7,19 @@ void requestPermission() {
 }
 
 /// إشعار المتصفح (يعمل والتطبيق مفتوح)
+void _beep() {
+  try {
+    final ctx = web.AudioContext();
+    final osc = ctx.createOscillator();
+    osc.frequency.value = 880;
+    osc.connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + 0.35);
+  } catch (_) {}
+}
+
 void show(String title, String body) {
+  _beep();
   try {
     if (web.Notification.permission == 'granted') {
       web.Notification(title, web.NotificationOptions(body: body));

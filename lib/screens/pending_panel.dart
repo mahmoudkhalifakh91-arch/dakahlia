@@ -34,9 +34,7 @@ class PendingPanel extends StatelessWidget {
             ListTile(
               dense: true,
               leading: const Icon(Icons.local_shipping_outlined),
-              title: Text(
-                'الأمن سجل سيارة ${r.vehicleNumber} بالخامة ${r.itemName}',
-              ),
+              title: Text(state.pendingTitle(r)),
               subtitle: Text('#${r.serialNumber} — ${r.formattedDate}'),
               trailing: FilledButton(
                 onPressed: () => Navigator.of(context).push(

@@ -42,20 +42,35 @@ class AppState extends ChangeNotifier {
     }
   }
 
-  /// تسجيلات الأمن التي تنتظر المخازن (الأقدم أولاً)
-  List<ReceivingRecord> get pendingRecords =>
-      _records.where((r) => r.isPendingWarehouse).toList().reversed.toList();
+  static final messengerKey = GlobalKey<ScaffoldMessengerState>();
+
+  /// التسجيلات المطلوب من قسم المستخدم إكمالها (الأقدم أولاً)
+  List<ReceivingRecord> get pendingRecords => _records
+      .where((r) => switch (currentRole) {
+            UserRole.warehouse => r.isPendingWarehouse,
+            UserRole.security => r.isPendingSecurity,
+            _ => false,
+          })
+      .toList()
+      .reversed
+      .toList();
 
   void enableNotifications() => notifier.requestPermission();
 
+  String pendingTitle(ReceivingRecord r) {
+    final from = currentRole == UserRole.security ? 'المخازن' : 'الأمن';
+    return '$from سجل سيارة ${r.vehicleNumber} بالخامة ${r.itemName}';
+  }
+
   void _notifyNewPending() {
-    if (currentRole != UserRole.warehouse) return;
     final pending = pendingRecords;
     for (final r in pending) {
+      if (r.createdByRole == currentRole.name) continue;
       if (!(_knownPending?.contains(r.id) ?? true)) {
-        notifier.show(
-          'تسجيلة جديدة من الأمن',
-          'سيارة ${r.vehicleNumber} بالخامة ${r.itemName} — ادخل كمل البيانات',
+        final text = '${pendingTitle(r)} — ادخل كمل البيانات';
+        notifier.show('تسجيلة جديدة', text);
+        messengerKey.currentState?.showSnackBar(
+          SnackBar(content: Text(text), duration: const Duration(seconds: 10)),
         );
       }
     }

@@ -31,6 +31,8 @@ class _LoginScreenState extends State<LoginScreen> {
       _error = null;
     });
     final state = context.read<AppState>();
+    // طلب إذن الإشعارات أثناء ضغطة المستخدم
+    state.enableNotifications();
     final err = await state.login(_userController.text, _passController.text);
     if (!mounted) return;
     setState(() {

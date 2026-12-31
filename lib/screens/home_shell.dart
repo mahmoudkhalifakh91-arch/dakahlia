@@ -62,8 +62,7 @@ class _HomeShellState extends State<HomeShell> {
       const SheetSettingsScreen(),
     ];
 
-    final showPending = state.currentRole == UserRole.warehouse &&
-        state.pendingRecords.isNotEmpty;
+    final showPending = state.pendingRecords.isNotEmpty;
     Widget content = pages[_selectedIndex];
     if (showPending) {
       content = Column(

@@ -119,6 +119,8 @@ class _RecordFormScreenState extends State<RecordFormScreen> {
   ReceivingRecord _buildDraftRecord(AppState state) {
     final existing = widget.existingRecord;
     return ReceivingRecord(
+      createdByRole:
+          widget.existingRecord?.createdByRole ?? state.currentRole.name,
       id: existing?.id ?? 'rec_${DateTime.now().millisecondsSinceEpoch}',
       serialNumber: existing?.serialNumber ?? state.nextSerialNumber,
       date: _date,

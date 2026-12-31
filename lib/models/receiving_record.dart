@@ -18,6 +18,8 @@ class ReceivingRecord {
   final String vehicleType; // 13. نوع السيارة
   /// أسماء الأعمدة الرقمية المعلّمة «لا يوجد» مفصولة بفاصلة
   final String naNumbers;
+  /// دور من بدأ التسجيلة: security أو warehouse
+  final String createdByRole;
   final String itemStatus; // 14. حالة الصنف (مقبول - مرفوض - تحت الفحص)
   final String supplierCode; // 15. كود المـــورد
   final String supplierName; // 16. المورد
@@ -55,6 +57,7 @@ class ReceivingRecord {
     this.scaleTicketNumber = '',
     this.vehicleType = '',
     this.naNumbers = '',
+    this.createdByRole = '',
     this.itemStatus = 'تحت الفحص',
     this.supplierCode = '',
     this.supplierName = '',
@@ -94,10 +97,23 @@ class ReceivingRecord {
     RecordField.receiverName,
   ];
 
-  bool get isPendingWarehouse => warehouseRequired.any((f) {
-        final v = displayValue(f).trim();
-        return v.isEmpty || v == '-';
-      });
+  static const List<RecordField> securityRequired = [
+    RecordField.itemName,
+    RecordField.vehicleNumber,
+    RecordField.vehicleType,
+    RecordField.driverName,
+  ];
+
+  bool _missing(RecordField f) {
+    final v = displayValue(f).trim();
+    return v.isEmpty || v == '-';
+  }
+
+  bool get isPendingWarehouse => warehouseRequired.any(_missing);
+
+  /// تسجيلة بدأتها المخازن وتنتظر بيانات البوابة
+  bool get isPendingSecurity =>
+      createdByRole == 'warehouse' && securityRequired.any(_missing);
 
   /// تحويل أسماء الورديات القديمة
   static String normalizeShift(String? value) => switch (value) {
@@ -298,6 +314,7 @@ class ReceivingRecord {
       scaleTicketNumber: scaleTicketNumber ?? this.scaleTicketNumber,
       vehicleType: vehicleType ?? this.vehicleType,
       naNumbers: naNumbers ?? this.naNumbers,
+      createdByRole: createdByRole,
       itemStatus: itemStatus ?? this.itemStatus,
       supplierCode: supplierCode ?? this.supplierCode,
       supplierName: supplierName ?? this.supplierName,
@@ -336,6 +353,7 @@ class ReceivingRecord {
         'scaleTicketNumber': scaleTicketNumber,
         'vehicleType': vehicleType,
         'naNumbers': naNumbers,
+        'createdByRole': createdByRole,
         'itemStatus': itemStatus,
         'supplierCode': supplierCode,
         'supplierName': supplierName,
@@ -374,6 +392,7 @@ class ReceivingRecord {
         scaleTicketNumber: json['scaleTicketNumber'] as String? ?? '',
         vehicleType: json['vehicleType'] as String? ?? '',
         naNumbers: json['naNumbers'] as String? ?? '',
+        createdByRole: json['createdByRole'] as String? ?? '',
         itemStatus: json['itemStatus'] as String? ?? 'تحت الفحص',
         supplierCode: json['supplierCode'] as String? ?? '',
         supplierName: json['supplierName'] as String? ?? '',

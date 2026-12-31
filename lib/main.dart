@@ -12,7 +12,11 @@ import 'screens/login_screen.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(options: firebaseOptions);
-  FirebaseFirestore.instance.settings = const Settings(persistenceEnabled: true);
+  FirebaseFirestore.instance.settings = const Settings(
+    persistenceEnabled: true,
+    // بعض شبكات الشركات تؤخر الاتصال اللحظي، وهذا يتجاوزها
+    webExperimentalForceLongPolling: true,
+  );
   runApp(const DakahliaReceivingApp());
 }
 
@@ -24,6 +28,7 @@ class DakahliaReceivingApp extends StatelessWidget {
     return ChangeNotifierProvider(
       create: (_) => AppState()..init(),
       child: MaterialApp(
+        scaffoldMessengerKey: AppState.messengerKey,
         title: 'الدقهلية للدواجن — نظام البوابة والمخازن',
         debugShowCheckedModeBanner: false,
         theme: AppTheme.lightTheme,
