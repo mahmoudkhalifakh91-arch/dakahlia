@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
@@ -42,8 +43,18 @@ class FirebaseService {
   static String emailOf(String username) =>
       '${username.trim().toLowerCase()}@$_domain';
 
-  Future<String?> restoreSession() async =>
-      (await _auth.authStateChanges().first)?.uid;
+  /// على الويب قد يتأخر استرجاع الجلسة المحفوظة بعد الـ refresh
+  Future<String?> restoreSession() async {
+    try {
+      final user = await _auth
+          .authStateChanges()
+          .firstWhere((u) => u != null)
+          .timeout(const Duration(seconds: 3));
+      return user?.uid;
+    } on TimeoutException {
+      return null;
+    }
+  }
 
   Future<String> signIn(String username, String password) async {
     final cred = await _auth.signInWithEmailAndPassword(

@@ -107,11 +107,16 @@ class AppState extends ChangeNotifier {
 
   Future<void> init() async {
     if (_isInitialized) return;
-    try {
-      final uid = await _cloud.restoreSession();
-      if (uid != null) await _startSession(uid);
-    } catch (_) {
-      await _cloud.signOut();
+    // لا نسجل الخروج بسبب تأخر الشبكة، بل نعيد المحاولة
+    final uid = await _cloud.restoreSession();
+    for (var attempt = 0; uid != null && attempt < 4; attempt++) {
+      try {
+        await _startSession(uid);
+        break;
+      } catch (e) {
+        _lastError = 'تعذر تحميل الحساب: $e';
+        await Future<void>.delayed(const Duration(seconds: 2));
+      }
     }
     _isInitialized = true;
     notifyListeners();

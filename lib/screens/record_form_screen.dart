@@ -215,199 +215,86 @@ class _RecordFormScreenState extends State<RecordFormScreen> {
           ),
         ],
       ),
-      body: Form(
-        key: _formKey,
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(20),
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 1060),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  // شريط الحسابات التلقائية المباشرة
-                  _buildLiveCalculatedBanner(state, draft),
-                  const SizedBox(height: 16),
-
-                  // أقسام النموذج الديناميكية حسب الصلاحيات
-                  for (final section in FieldSection.values)
-                    _buildSectionCard(state, section, draft),
-
-                  const SizedBox(height: 20),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    children: [
-                      OutlinedButton(
-                        onPressed: () => Navigator.of(context).pop(),
-                        child: const Text('إلغاء'),
-                      ),
-                      const SizedBox(width: 12),
-                      ElevatedButton.icon(
-                        onPressed: _save,
-                        icon: const Icon(Icons.save_rounded),
-                        label: Text(_isEditing ? 'حفظ التعديلات' : 'حفظ السجل'),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 28),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildLiveCalculatedBanner(AppState state, ReceivingRecord draft) {
-    final showDiff = state.canView(RecordField.difference);
-    final showDuration = state.canView(RecordField.unloadingDuration);
-    if (!showDiff && !showDuration) return const SizedBox.shrink();
-
-    final diff = draft.difference;
-    final diffColor = diff == null
-        ? AppTheme.textSecondary
-        : diff == 0
-            ? AppTheme.acceptedGreen
-            : diff.abs() <= 0.1
-                ? AppTheme.pendingAmber
-                : AppTheme.rejectedRed;
-
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppTheme.primaryBlue.withValues(alpha: 0.25)),
-      ),
-      child: Wrap(
-        spacing: 24,
-        runSpacing: 12,
-        alignment: WrapAlignment.spaceAround,
-        children: [
-          if (showDiff)
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(Icons.auto_awesome, color: AppTheme.primaryBlue),
-                const SizedBox(width: 8),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text(
-                      'الفرق (تلقائي: البوليصة - كارتة الميزان)',
-                      style: TextStyle(fontSize: 12, color: AppTheme.textSecondary),
-                    ),
-                    Text(
-                      draft.displayValue(RecordField.difference),
-                      style: TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.w800,
-                        color: diffColor,
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          if (showDuration)
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(Icons.timer_rounded, color: AppTheme.primaryBlue),
-                const SizedBox(width: 8),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text(
-                      'مدة التفريغ (تلقائي: الدخول ← الخروج)',
-                      style: TextStyle(fontSize: 12, color: AppTheme.textSecondary),
-                    ),
-                    Text(
-                      draft.unloadingDurationText,
-                      style: const TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.w800,
-                        color: AppTheme.primaryBlue,
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildSectionCard(
-    AppState state,
-    FieldSection section,
-    ReceivingRecord draft,
-  ) {
-    final fields = RecordFields.all
-        .where((m) => m.section == section && state.canView(m.field))
-        .toList();
-    if (fields.isEmpty) return const SizedBox.shrink();
-
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 14),
-      child: Card(
+      // أزرار الحفظ ثابتة أسفل الشاشة
+      bottomNavigationBar: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.all(18),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.end,
             children: [
-              Row(
-                children: [
-                  Container(
-                    width: 4,
-                    height: 18,
-                    decoration: BoxDecoration(
-                      color: AppTheme.accentYellow,
-                      borderRadius: BorderRadius.circular(2),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Text(
-                    section.label,
-                    style: const TextStyle(
-                      fontSize: 15.5,
-                      fontWeight: FontWeight.w800,
-                      color: AppTheme.primaryBlue,
-                    ),
-                  ),
-                ],
+              OutlinedButton(
+                onPressed: () => Navigator.of(context).pop(),
+                child: const Text('إلغاء'),
               ),
-              const SizedBox(height: 16),
-              LayoutBuilder(
-                builder: (context, constraints) {
-                  final isWide = constraints.maxWidth >= 680;
-                  final isMid = constraints.maxWidth >= 460;
-                  final itemWidth = isWide
-                      ? (constraints.maxWidth - 28) / 3
-                      : isMid
-                          ? (constraints.maxWidth - 14) / 2
-                          : constraints.maxWidth;
-
-                  return Wrap(
-                    spacing: 14,
-                    runSpacing: 14,
-                    children: fields.map((meta) {
-                      return SizedBox(
-                        width: itemWidth,
-                        child: _buildFieldWidget(state, meta, draft),
-                      );
-                    }).toList(),
-                  );
-                },
+              const SizedBox(width: 12),
+              ElevatedButton.icon(
+                onPressed: _save,
+                icon: const Icon(Icons.save_rounded),
+                label: Text(_isEditing ? 'حفظ التعديلات' : 'حفظ السجل'),
               ),
             ],
           ),
         ),
       ),
+      body: Theme(
+        data: _compact(Theme.of(context)),
+        child: Form(
+          key: _formKey,
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(12),
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final w = constraints.maxWidth;
+                final columns = w >= 1050
+                    ? 6
+                    : w >= 800
+                        ? 4
+                        : w >= 560
+                            ? 3
+                            : 2;
+                final itemWidth = (w - (columns - 1) * 8) / columns;
+                return Wrap(
+                  spacing: 8,
+                  runSpacing: 10,
+                  children: [
+                    for (final section in FieldSection.values)
+                      for (final meta in RecordFields.all)
+                        if (meta.section == section &&
+                            state.canView(meta.field))
+                          SizedBox(
+                            width: itemWidth,
+                            child: _buildFieldWidget(state, meta, draft),
+                          ),
+                  ],
+                );
+              },
+            ),
+          ),
+        ),
+      ),
     );
   }
+
+  /// خانات وأزرار مصغرة حتى يظهر النموذج كله في شاشة واحدة
+  ThemeData _compact(ThemeData theme) => theme.copyWith(
+        visualDensity: VisualDensity.compact,
+        inputDecorationTheme: theme.inputDecorationTheme.copyWith(
+          isDense: true,
+          contentPadding:
+              const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
+          prefixIconConstraints:
+              const BoxConstraints(minWidth: 30, maxHeight: 30),
+          suffixIconConstraints:
+              const BoxConstraints(minWidth: 30, maxHeight: 30),
+        ),
+        iconButtonTheme: IconButtonThemeData(
+          style: IconButton.styleFrom(
+            padding: EdgeInsets.zero,
+            minimumSize: const Size(28, 28),
+            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          ),
+        ),
+      );
 
   Widget _buildFieldWidget(
     AppState state,
