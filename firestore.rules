@@ -1,0 +1,32 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function me() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+    function active() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && me().isActive == true;
+    }
+    function manager() {
+      return active() && me().role == 'manager';
+    }
+
+    match /users/{uid} {
+      allow get: if request.auth != null && request.auth.uid == uid;
+      allow read, update: if manager();
+      allow create: if manager()
+        || (request.auth != null && request.auth.uid == uid
+            && request.auth.token.email == 'admin@dakahlia-werehouse.firebaseapp.com');
+    }
+    match /records/{id} {
+      allow read, create, update: if active();
+      allow delete: if manager();
+    }
+    match /settings/{id} {
+      allow read: if active();
+      allow write: if manager();
+    }
+  }
+}
