@@ -24,7 +24,6 @@ class _RecordFormScreenState extends State<RecordFormScreen> {
   late String _itemStatus;
   late String _shift;
   late String _unit;
-  late String _vehicleType;
 
   final Map<RecordField, TextEditingController> _controllers = {};
 
@@ -38,12 +37,17 @@ class _RecordFormScreenState extends State<RecordFormScreen> {
     _itemStatus = r?.itemStatus ?? 'تحت الفحص';
     _shift = r?.shift ?? 'أولى';
     _unit = r?.unit.isNotEmpty == true ? r!.unit : 'طن';
-    _vehicleType = r?.vehicleType.isNotEmpty == true ? r!.vehicleType : 'تريلا';
 
     _initCtrl(RecordField.supplyOrderNumber, r?.supplyOrderNumber ?? '');
     _initCtrl(RecordField.waybillNumber, r?.waybillNumber ?? '');
     _initCtrl(RecordField.itemCode, r?.itemCode ?? '');
     _initCtrl(RecordField.jdCode, r?.jdCode ?? '');
+    _initCtrl(RecordField.vehicleType, r?.vehicleType ?? '');
+    for (final name in (r?.naNumbers ?? '').split(',')) {
+      for (final field in _numberFields) {
+        if (field.name == name) _controllers[field]?.text = 'لا يوجد';
+      }
+    }
     context.read<AppState>().loadItems();
     _initCtrl(RecordField.itemName, r?.itemName ?? '');
     _initCtrl(RecordField.waybillWeight, r?.waybillWeight?.toString() ?? '');
@@ -65,6 +69,26 @@ class _RecordFormScreenState extends State<RecordFormScreen> {
     _initCtrl(RecordField.receiverName, r?.receiverName ?? '');
     _initCtrl(RecordField.inspectorName, r?.inspectorName ?? '');
   }
+
+  static const _numberFields = [
+    RecordField.waybillWeight,
+    RecordField.scaleTicketWeight,
+    RecordField.additionWeight,
+  ];
+
+  static bool _isNa(String v) => v == '-' || v == 'لا يوجد';
+
+  /// الشرطة تُحفظ «لا يوجد» حتى لا تُحسب خانة فارغة
+  String _text(RecordField field) {
+    final v = _controllers[field]!.text.trim();
+    return _isNa(v) ? 'لا يوجد' : v;
+  }
+
+  Widget _naButton(TextEditingController ctrl) => IconButton(
+        tooltip: 'لا يوجد',
+        icon: const Icon(Icons.remove_rounded, size: 18),
+        onPressed: () => ctrl.text = 'لا يوجد',
+      );
 
   void _initCtrl(RecordField field, String value) {
     final c = TextEditingController(text: value);
@@ -98,32 +122,36 @@ class _RecordFormScreenState extends State<RecordFormScreen> {
       id: existing?.id ?? 'rec_${DateTime.now().millisecondsSinceEpoch}',
       serialNumber: existing?.serialNumber ?? state.nextSerialNumber,
       date: _date,
-      supplyOrderNumber: _controllers[RecordField.supplyOrderNumber]!.text.trim(),
-      waybillNumber: _controllers[RecordField.waybillNumber]!.text.trim(),
-      itemCode: _controllers[RecordField.itemCode]!.text.trim(),
-      jdCode: _controllers[RecordField.jdCode]!.text.trim(),
-      itemName: _controllers[RecordField.itemName]!.text.trim(),
+      supplyOrderNumber: _text(RecordField.supplyOrderNumber),
+      waybillNumber: _text(RecordField.waybillNumber),
+      itemCode: _text(RecordField.itemCode),
+      jdCode: _text(RecordField.jdCode),
+      itemName: _text(RecordField.itemName),
       unit: _unit,
       waybillWeight: _parseDouble(RecordField.waybillWeight),
       scaleTicketWeight: _parseDouble(RecordField.scaleTicketWeight),
       additionWeight: _parseDouble(RecordField.additionWeight),
-      scaleTicketNumber: _controllers[RecordField.scaleTicketNumber]!.text.trim(),
-      vehicleType: _vehicleType,
+      scaleTicketNumber: _text(RecordField.scaleTicketNumber),
+      vehicleType: _text(RecordField.vehicleType),
+      naNumbers: _numberFields
+          .where((f) => _isNa(_controllers[f]?.text.trim() ?? ''))
+          .map((f) => f.name)
+          .join(','),
       itemStatus: _itemStatus,
-      supplierCode: _controllers[RecordField.supplierCode]!.text.trim(),
-      supplierName: _controllers[RecordField.supplierName]!.text.trim(),
-      transportCompany: _controllers[RecordField.transportCompany]!.text.trim(),
-      vehicleNumber: _controllers[RecordField.vehicleNumber]!.text.trim(),
-      driverName: _controllers[RecordField.driverName]!.text.trim(),
-      driverPhone: _controllers[RecordField.driverPhone]!.text.trim(),
-      weigherCode: _controllers[RecordField.weigherCode]!.text.trim(),
-      weigherName: _controllers[RecordField.weigherName]!.text.trim(),
-      inspectionReportNo: _controllers[RecordField.inspectionReportNo]!.text.trim(),
-      arrivalTime: _controllers[RecordField.arrivalTime]!.text.trim(),
-      entryTime: _controllers[RecordField.entryTime]!.text.trim(),
-      exitTime: _controllers[RecordField.exitTime]!.text.trim(),
-      receiverName: _controllers[RecordField.receiverName]!.text.trim(),
-      inspectorName: _controllers[RecordField.inspectorName]!.text.trim(),
+      supplierCode: _text(RecordField.supplierCode),
+      supplierName: _text(RecordField.supplierName),
+      transportCompany: _text(RecordField.transportCompany),
+      vehicleNumber: _text(RecordField.vehicleNumber),
+      driverName: _text(RecordField.driverName),
+      driverPhone: _text(RecordField.driverPhone),
+      weigherCode: _text(RecordField.weigherCode),
+      weigherName: _text(RecordField.weigherName),
+      inspectionReportNo: _text(RecordField.inspectionReportNo),
+      arrivalTime: _text(RecordField.arrivalTime),
+      entryTime: _text(RecordField.entryTime),
+      exitTime: _text(RecordField.exitTime),
+      receiverName: _text(RecordField.receiverName),
+      inspectorName: _text(RecordField.inspectorName),
       shift: _shift,
       updatedAt: DateTime.now(),
       updatedBy: state.currentUser?.name ?? '',
@@ -437,7 +465,9 @@ class _RecordFormScreenState extends State<RecordFormScreen> {
                   icon: const Icon(Icons.clear, size: 16),
                   onPressed: () => setState(() => ctrl.clear()),
                 )
-              : null,
+              : enabled
+                  ? _naButton(ctrl)
+                  : null,
           fillColor: enabled ? null : const Color(0xFFF0F3F6),
         ),
       );
@@ -512,23 +542,29 @@ class _RecordFormScreenState extends State<RecordFormScreen> {
 
     // نوع السيارة
     if (meta.inputType == FieldInputType.vehicleTypeDropdown) {
-      return DropdownButtonFormField<String>(
-        initialValue: RecordFields.vehicleTypes.contains(_vehicleType)
-            ? _vehicleType
-            : RecordFields.vehicleTypes.first,
+      final ctrl = _controllers[meta.field]!;
+      // الأنواع الجديدة تظهر للجميع بعد حفظها في أي تسجيلة
+      final types = {
+        ...RecordFields.vehicleTypes,
+        ...state.vehicleTypes,
+        'لا يوجد',
+      };
+      return TextFormField(
+        controller: ctrl,
+        enabled: enabled,
         decoration: InputDecoration(
           labelText: enabled ? meta.header : '${meta.header} (عرض فقط)',
-          prefixIcon: const Icon(Icons.local_shipping_outlined, size: 18),
+          hintText: 'اختر أو اكتب نوع جديد',
           fillColor: enabled ? null : const Color(0xFFF0F3F6),
+          suffixIcon: PopupMenuButton<String>(
+            enabled: enabled,
+            icon: const Icon(Icons.arrow_drop_down_rounded),
+            onSelected: (v) => ctrl.text = v,
+            itemBuilder: (_) => [
+              for (final t in types) PopupMenuItem(value: t, child: Text(t)),
+            ],
+          ),
         ),
-        items: RecordFields.vehicleTypes
-            .map((t) => DropdownMenuItem(value: t, child: Text(t)))
-            .toList(),
-        onChanged: enabled
-            ? (v) {
-                if (v != null) setState(() => _vehicleType = v);
-              }
-            : null,
       );
     }
 
@@ -573,6 +609,7 @@ class _RecordFormScreenState extends State<RecordFormScreen> {
       decoration: InputDecoration(
         labelText: enabled ? meta.header : '${meta.header} (عرض فقط)',
         fillColor: enabled ? null : const Color(0xFFF0F3F6),
+        suffixIcon: enabled ? _naButton(ctrl) : null,
         prefixIcon: isPhone
             ? const Icon(Icons.phone_outlined, size: 18)
             : isNumber

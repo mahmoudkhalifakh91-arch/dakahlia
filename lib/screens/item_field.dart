@@ -85,6 +85,13 @@ class _ItemFieldState extends State<ItemField> {
         decoration: InputDecoration(
           labelText: widget.label,
           prefixIcon: const Icon(Icons.search_rounded, size: 18),
+          suffixIcon: widget.enabled
+              ? IconButton(
+                  tooltip: 'لا يوجد',
+                  icon: const Icon(Icons.remove_rounded, size: 18),
+                  onPressed: () => controller.text = 'لا يوجد',
+                )
+              : null,
           fillColor: widget.enabled ? null : const Color(0xFFF0F3F6),
         ),
       ),

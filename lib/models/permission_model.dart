@@ -32,7 +32,10 @@ class PermissionMatrix {
       return meta.isComputed ? FieldAccess.view : FieldAccess.edit;
     }
     // الأمن لازم يسجل اسم الخامة عشان يظهر في إشعار المخازن
-    if (role == UserRole.security && field == RecordField.itemName) {
+    if (role == UserRole.security &&
+        (field == RecordField.itemName ||
+            field == RecordField.itemCode ||
+            field == RecordField.jdCode)) {
       return FieldAccess.edit;
     }
     // كود JD يأخذ نفس صلاحية كود درايف

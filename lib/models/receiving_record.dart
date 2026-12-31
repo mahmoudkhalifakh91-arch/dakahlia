@@ -16,6 +16,8 @@ class ReceivingRecord {
   // 11. الفرق -> محسوب تلقائياً
   final String scaleTicketNumber; // 12. رقم كارت الميزان
   final String vehicleType; // 13. نوع السيارة
+  /// أسماء الأعمدة الرقمية المعلّمة «لا يوجد» مفصولة بفاصلة
+  final String naNumbers;
   final String itemStatus; // 14. حالة الصنف (مقبول - مرفوض - تحت الفحص)
   final String supplierCode; // 15. كود المـــورد
   final String supplierName; // 16. المورد
@@ -52,6 +54,7 @@ class ReceivingRecord {
     this.additionWeight,
     this.scaleTicketNumber = '',
     this.vehicleType = '',
+    this.naNumbers = '',
     this.itemStatus = 'تحت الفحص',
     this.supplierCode = '',
     this.supplierName = '',
@@ -156,6 +159,7 @@ class ReceivingRecord {
 
   /// إرجاع القيمة المعروضة لأي عمود من الـ 30 عمود
   String displayValue(RecordField field) {
+    if (naNumbers.split(',').contains(field.name)) return 'لا يوجد';
     switch (field) {
       case RecordField.serialNumber:
         return serialNumber.toString();
@@ -254,6 +258,7 @@ class ReceivingRecord {
     bool clearAdditionWeight = false,
     String? scaleTicketNumber,
     String? vehicleType,
+    String? naNumbers,
     String? itemStatus,
     String? supplierCode,
     String? supplierName,
@@ -292,6 +297,7 @@ class ReceivingRecord {
           clearAdditionWeight ? null : (additionWeight ?? this.additionWeight),
       scaleTicketNumber: scaleTicketNumber ?? this.scaleTicketNumber,
       vehicleType: vehicleType ?? this.vehicleType,
+      naNumbers: naNumbers ?? this.naNumbers,
       itemStatus: itemStatus ?? this.itemStatus,
       supplierCode: supplierCode ?? this.supplierCode,
       supplierName: supplierName ?? this.supplierName,
@@ -329,6 +335,7 @@ class ReceivingRecord {
         'difference': difference,
         'scaleTicketNumber': scaleTicketNumber,
         'vehicleType': vehicleType,
+        'naNumbers': naNumbers,
         'itemStatus': itemStatus,
         'supplierCode': supplierCode,
         'supplierName': supplierName,
@@ -366,6 +373,7 @@ class ReceivingRecord {
         additionWeight: (json['additionWeight'] as num?)?.toDouble(),
         scaleTicketNumber: json['scaleTicketNumber'] as String? ?? '',
         vehicleType: json['vehicleType'] as String? ?? '',
+        naNumbers: json['naNumbers'] as String? ?? '',
         itemStatus: json['itemStatus'] as String? ?? 'تحت الفحص',
         supplierCode: json['supplierCode'] as String? ?? '',
         supplierName: json['supplierName'] as String? ?? '',

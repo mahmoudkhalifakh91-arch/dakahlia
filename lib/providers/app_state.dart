@@ -26,6 +26,11 @@ class AppState extends ChangeNotifier {
 
   List<List<String>> get items => _items;
 
+  Set<String> get vehicleTypes => {
+        for (final r in _records)
+          if (r.vehicleType.isNotEmpty) r.vehicleType,
+      };
+
   Future<String?> loadItems() async {
     if (!isSheetLinked) return 'Google Sheet غير مربوط';
     try {
