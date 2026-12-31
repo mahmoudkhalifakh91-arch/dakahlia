@@ -71,9 +71,7 @@ class RecordsTableScreen extends StatelessWidget {
                         label: const Text('تصدير CSV'),
                       ),
                       ElevatedButton.icon(
-                        onPressed: !state.canCreateRecord
-                      ? null
-                      : () {
+                        onPressed: () {
                           Navigator.of(context).push(
                             MaterialPageRoute(
                               builder: (_) => const RecordFormScreen(),

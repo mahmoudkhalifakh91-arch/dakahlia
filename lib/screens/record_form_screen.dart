@@ -130,12 +130,6 @@ class _RecordFormScreenState extends State<RecordFormScreen> {
     if (!(_formKey.currentState?.validate() ?? false)) return;
     final state = context.read<AppState>();
     final rec = _buildDraftRecord(state);
-    if (!_isEditing && !state.canCreateRecord) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('كمّل تسجيلات الأمن المعلقة الأول')),
-      );
-      return;
-    }
     await state.addOrUpdateRecord(rec, base: widget.existingRecord);
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(

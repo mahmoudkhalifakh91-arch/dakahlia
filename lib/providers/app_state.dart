@@ -27,9 +27,6 @@ class AppState extends ChangeNotifier {
   List<ReceivingRecord> get pendingRecords =>
       _records.where((r) => r.isPendingWarehouse).toList().reversed.toList();
 
-  bool get canCreateRecord =>
-      currentRole != UserRole.warehouse || pendingRecords.isEmpty;
-
   void enableNotifications() => notifier.requestPermission();
 
   void _notifyNewPending() {
